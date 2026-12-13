@@ -919,7 +919,220 @@ document.getElementById("vtuber-search").addEventListener("input", renderVtubers
 
 /* REFRESH VTUBERS */
 document.getElementById("refresh-vtubers").addEventListener("click", loadVtubers);
+/* OUTFIT MANAGEMENT */
 
+let allOutfits = [];
+
+/* LOAD OUTFITS AND VTUBER OPTIONS */
+async function loadOutfits() {
+  const body = document.getElementById("outfit-table-body");
+  body.innerHTML = '<tr><td colspan="6">Loading outfits...</td></tr>';
+
+  const { data: vtubers, error: vtuberError } = await db
+    .from("vtubers")
+    .select("id, name")
+    .order("name", { ascending: true });
+
+  if (vtuberError) {
+    showMessage("app-message", friendlyError(vtuberError), "error");
+    return;
+  }
+
+  const dropdown = document.getElementById("outfit-vtuber");
+  dropdown.innerHTML = '<option value="">Select a VTuber</option>';
+
+  (vtubers || []).forEach(vtuber => {
+    const option = document.createElement("option");
+    option.value = vtuber.id;
+    option.textContent = vtuber.name;
+    dropdown.appendChild(option);
+  });
+
+  const { data, error } = await db
+    .from("outfits")
+    .select("id, outfit_code, vtuber_id, name, category, release_date, verification_status, description, created_at")
+    .order("name", { ascending: true });
+
+  if (error) {
+    body.innerHTML = '<tr><td colspan="6">Could not load outfits.</td></tr>';
+    showMessage("app-message", friendlyError(error), "error");
+    return;
+  }
+
+  allOutfits = (data || []).map(outfit => ({
+    ...outfit,
+    vtuber_name: (vtubers || []).find(
+      vtuber => String(vtuber.id) === String(outfit.vtuber_id)
+    )?.name || "Unknown VTuber"
+  }));
+
+  renderOutfits();
+}
+
+/* DISPLAY OUTFIT DIRECTORY */
+function renderOutfits() {
+  const body = document.getElementById("outfit-table-body");
+  const search = document.getElementById("outfit-search").value.trim().toLowerCase();
+
+  const filtered = allOutfits.filter(outfit =>
+    [
+      outfit.outfit_code,
+      outfit.name,
+      outfit.vtuber_name,
+      outfit.category,
+      outfit.verification_status
+    ].join(" ").toLowerCase().includes(search)
+  );
+
+  if (filtered.length === 0) {
+    body.innerHTML = '<tr><td colspan="6" class="muted">No matching outfits found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = filtered.map(outfit => `
+    <tr>
+      <td>${escapeHTML(outfit.outfit_code || "—")}</td>
+      <td>${escapeHTML(outfit.vtuber_name)}</td>
+      <td>${escapeHTML(outfit.name || "—")}</td>
+      <td>${escapeHTML(outfit.category || "—")}</td>
+      <td>${escapeHTML(outfit.verification_status || "—")}</td>
+      <td>
+        <div class="actions">
+          <button class="btn secondary small" type="button"
+            data-edit-outfit="${escapeHTML(outfit.id)}">Edit</button>
+          <button class="btn danger small" type="button"
+            data-delete-outfit="${escapeHTML(outfit.id)}">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+
+  body.querySelectorAll("[data-edit-outfit]").forEach(button => {
+    button.addEventListener("click", () => {
+      const outfit = allOutfits.find(
+        item => String(item.id) === button.dataset.editOutfit
+      );
+      if (outfit) editOutfit(outfit);
+    });
+  });
+
+  body.querySelectorAll("[data-delete-outfit]").forEach(button => {
+    button.addEventListener("click", async () => {
+      await deleteOutfit(button.dataset.deleteOutfit);
+    });
+  });
+}
+
+/* RESET OUTFIT FORM */
+function resetOutfitForm() {
+  document.getElementById("outfit-form").reset();
+  document.getElementById("outfit-id").value = "";
+  document.getElementById("save-outfit-button").textContent = "Save Outfit";
+  document.getElementById("cancel-outfit-edit").classList.add("hidden");
+}
+
+/* EDIT OUTFIT */
+function editOutfit(outfit) {
+  document.getElementById("outfit-id").value = outfit.id;
+  document.getElementById("outfit-vtuber").value = outfit.vtuber_id;
+  document.getElementById("outfit-code").value = outfit.outfit_code || "";
+  document.getElementById("outfit-name").value = outfit.name || "";
+  document.getElementById("outfit-category").value = outfit.category || "";
+  document.getElementById("outfit-release-date").value = outfit.release_date || "";
+  document.getElementById("outfit-verification").value =
+    outfit.verification_status || "unverified";
+  document.getElementById("outfit-description").value = outfit.description || "";
+
+  document.getElementById("save-outfit-button").textContent = "Update Outfit";
+  document.getElementById("cancel-outfit-edit").classList.remove("hidden");
+
+  document.getElementById("outfit-form").scrollIntoView({ behavior: "smooth" });
+}
+
+/* SAVE OUTFIT */
+document.getElementById("outfit-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("app-message");
+
+  const id = document.getElementById("outfit-id").value;
+
+  const record = {
+    vtuber_id: document.getElementById("outfit-vtuber").value,
+    outfit_code: id
+      ? document.getElementById("outfit-code").value.trim()
+      : "OUT-" + crypto.randomUUID(),
+    name: document.getElementById("outfit-name").value.trim(),
+    category: document.getElementById("outfit-category").value.trim() || null,
+    release_date: document.getElementById("outfit-release-date").value || null,
+    verification_status: document.getElementById("outfit-verification").value,
+    description: document.getElementById("outfit-description").value.trim() || null
+  };
+
+  const button = document.getElementById("save-outfit-button");
+  button.disabled = true;
+
+  try {
+    let result;
+
+    if (id) {
+      result = await db.from("outfits").update(record).eq("id", id);
+    } else {
+      result = await db.from("outfits").insert(record);
+    }
+
+    if (result.error) throw result.error;
+
+    resetOutfitForm();
+
+    showMessage(
+      "app-message",
+      id ? "Outfit updated successfully." : "Outfit added successfully.",
+      "success"
+    );
+
+    await loadOutfits();
+    await loadStatistics();
+
+  } catch (error) {
+    showMessage("app-message", friendlyError(error), "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* CANCEL OUTFIT EDIT */
+document.getElementById("cancel-outfit-edit")
+  .addEventListener("click", resetOutfitForm);
+
+/* DELETE OUTFIT */
+async function deleteOutfit(id) {
+  const confirmed = confirm(
+    "Are you sure you want to delete this outfit? This action cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  clearMessage("app-message");
+
+  const { error } = await db.from("outfits").delete().eq("id", id);
+
+  if (error) {
+    showMessage("app-message", friendlyError(error), "error");
+    return;
+  }
+
+  showMessage("app-message", "Outfit deleted successfully.", "success");
+
+  await loadOutfits();
+  await loadStatistics();
+}
+
+/* SEARCH AND REFRESH OUTFITS */
+document.getElementById("outfit-search")
+  .addEventListener("input", renderOutfits);
+
+document.getElementById("refresh-outfits")
+  .addEventListener("click", loadOutfits);
 
 /* RESTORE EXISTING SESSION */
 async function restoreSession() {
