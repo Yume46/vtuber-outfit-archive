@@ -542,6 +542,7 @@ async function restoreSession() {
   }
 }
 
+
 /* START APPLICATION */
 async function startApp() {
   if (!window.supabase) {
@@ -549,13 +550,12 @@ async function startApp() {
     return;
   }
 
-  if if (
-  !SUPABASE_PUBLISHABLE_KEY ||
-  !SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")
-) {
-  showMessage("login-message", "Please insert your Supabase publishable key in the configuration section of this file.", "error");
-  return;
-}
+  if (
+    !SUPABASE_PUBLISHABLE_KEY ||
+    !SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")
+  ) {
+    showMessage("login-message", "Please insert your Supabase publishable key in the configuration section of this file.", "error");
+    return;
   }
 
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -567,6 +567,3 @@ startApp();
 </body>
 </html>
 
-
-</body>
-</html>
