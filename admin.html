@@ -3,475 +3,565 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VTuber Outfit Archive | Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VTuber Outfit Archive — Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg:#0e0c16;--panel:#171422;--panel2:#201b30;
-  --line:#332b49;--text:#f7f3ff;--muted:#b9aecb;
-  --purple:#a88be8;--lav:#d7c8ff;--pink:#e8b9dc;
+  --bg:#0e0c16; --panel:#171422; --panel2:#201b30;
+  --line:#332b49; --text:#f7f3ff; --muted:#b9aecb;
+  --purple:#a88be8; --lav:#d7c8ff; --pink:#e8b9dc;
 }
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 70% -15%,#30234b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
-button,input,textarea{font:inherit}
-.wrap{width:min(1050px,calc(100% - 36px));margin:auto}
-header{border-bottom:1px solid #ffffff18;padding:20px 0;background:#100d19}
-.brand{font-weight:800;letter-spacing:-.03em}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.15em}
-.mark{display:inline-grid;place-items:center;width:38px;height:38px;margin-right:10px;border-radius:12px;background:linear-gradient(135deg,#b99cf4,#8064c4);color:#1b1428}
-main{padding:45px 0 80px}
-h1{font-size:36px;letter-spacing:-.05em;margin:5px 0 8px}
-h2{letter-spacing:-.03em}
-h3{margin-top:0}
-.muted{color:var(--muted)}
-.eyebrow{color:var(--pink);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:750}
-.panel{background:linear-gradient(145deg,#1d182a,#15121e);border:1px solid var(--line);border-radius:20px;padding:25px}
-.login-panel{max-width:430px;margin:35px auto}
-label{display:block;margin:17px 0 7px;color:var(--muted);font-size:13px}
-input,textarea{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:11px;color:var(--text);outline:none}
-input:focus,textarea:focus{border-color:var(--purple)}
-textarea{min-height:100px;resize:vertical}
-.btn{border:0;border-radius:999px;padding:11px 17px;cursor:pointer;background:linear-gradient(110deg,#c4aafa,#e5c1e4);color:#20162d;font-weight:750}
-.btn:disabled{opacity:.6;cursor:wait}
-.btn.full{width:100%;margin-top:20px}
-.btn.secondary{background:transparent;color:var(--lav);border:1px solid var(--line)}
-.btn.danger{background:#512d48;color:#ffe1ee}
-.message{display:none;margin-top:15px;padding:12px;border:1px solid #76536d;border-radius:10px;color:#f0c8df;font-size:13px;overflow-wrap:anywhere}
-#dashboard{display:none}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.logout,.small-btn{padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--lav);cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px}
-.stat strong{display:block;font-size:30px}
-.stat span{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-.modules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
-.module{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}
-.module p{margin:0;color:var(--muted);font-size:13px}
-.module button{margin-top:15px}
-.section{margin-top:35px}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-#agency-section{display:none}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.agency-list{display:grid;gap:12px;margin-top:18px}
-.agency-item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;display:flex;justify-content:space-between;gap:15px;align-items:center}
-.agency-item h3{margin:0 0 4px}
-.agency-details{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-.agency-actions{display:flex;gap:8px;flex-wrap:wrap}
-.empty{padding:25px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
-footer{border-top:1px solid #ffffff15;padding:25px 0;color:var(--muted);font-size:12px}
-@media(max-width:600px){
- .stats,.modules,.form-grid{grid-template-columns:1fr}
- main{padding-top:30px}
- .agency-item{align-items:flex-start;flex-direction:column}
+* { box-sizing:border-box }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font:15px/1.55 Inter,system-ui,sans-serif;
+}
+button,input,select,textarea { font:inherit }
+button { cursor:pointer }
+.wrap { width:min(1100px,calc(100% - 36px)); margin:auto }
+header {
+  padding:18px 0; border-bottom:1px solid var(--line);
+  background:#100d19;
+}
+.brand { font-weight:800; letter-spacing:.04em }
+.brand span { color:var(--lav) }
+main { padding:35px 0 70px }
+h1,h2,h3 { letter-spacing:-.035em }
+.muted { color:var(--muted) }
+.panel {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:16px; padding:22px; margin-bottom:18px;
+}
+.login-box { max-width:440px; margin:55px auto }
+label { display:block; margin:14px 0 6px; color:var(--muted); font-size:13px }
+input,select,textarea {
+  width:100%; padding:12px 13px; border-radius:10px;
+  border:1px solid var(--line); background:#100d19;
+  color:var(--text); outline:none;
+}
+input:focus,select:focus,textarea:focus { border-color:var(--purple) }
+textarea { min-height:95px; resize:vertical }
+.btn {
+  border:0; border-radius:10px; padding:11px 16px;
+  background:linear-gradient(110deg,#c4aafa,#e5c1e4);
+  color:#20162d; font-weight:750;
+}
+.btn.secondary {
+  background:transparent; border:1px solid var(--line); color:var(--lav);
+}
+.btn.danger { background:#713b59; color:white }
+.btn.small { padding:7px 11px; font-size:12px }
+.actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px }
+.nav {
+  display:flex; flex-wrap:wrap; gap:9px; margin:22px 0;
+}
+.nav button.active { background:var(--purple); color:#1b1428 }
+.stats {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:12px;
+  margin:20px 0;
+}
+.stat {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:13px; padding:17px;
+}
+.stat strong { display:block; font-size:27px }
+.stat span { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.1em }
+.section { display:none }
+.section.active { display:block }
+.form-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:0 14px;
+}
+.full { grid-column:1/-1 }
+.table-wrap { overflow-x:auto }
+table { width:100%; border-collapse:collapse; min-width:650px }
+th,td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:middle }
+th { color:var(--muted); font-size:12px; font-weight:600 }
+td { font-size:13px }
+td .actions { margin:0 }
+.message {
+  display:none; padding:12px 14px; border-radius:10px;
+  margin:14px 0; background:#28213a; border:1px solid var(--line);
+  overflow-wrap:anywhere;
+}
+.message.show { display:block }
+.message.error { border-color:#a34d68; color:#ffc5d5 }
+.message.success { border-color:#527b68; color:#c4f2d5 }
+.hidden { display:none !important }
+@media(max-width:650px) {
+  .stats { grid-template-columns:1fr }
+  .form-grid { grid-template-columns:1fr }
+  .full { grid-column:auto }
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
- <div class="wrap brand">
-  <span class="mark">V</span> VTUBER OUTFIT ARCHIVE
-  <small>ADMINISTRATION PORTAL</small>
- </div>
+  <div class="wrap brand">✧ VTUBER OUTFIT <span>ARCHIVE</span> <small class="muted">/ ADMIN</small></div>
 </header>
 
 <main class="wrap">
 
-<section id="login">
- <div class="login-panel panel">
-  <div class="eyebrow">Private administration</div>
-  <h1>Welcome back.</h1>
-  <p class="muted">Sign in to manage the VTuber Outfit Archive.</p>
-  <form id="login-form">
-   <label for="email">Email address</label>
-   <input id="email" type="email" autocomplete="username" required>
-   <label for="password">Password</label>
-   <input id="password" type="password" autocomplete="current-password" required>
-   <button class="btn full" id="login-button" type="submit">Sign in</button>
-  </form>
-  <div id="login-message" class="message"></div>
- </div>
-</section>
+  <!-- LOGIN -->
+  <section id="login-screen" class="panel login-box">
+    <div class="muted">ADMINISTRATION</div>
+    <h1>Welcome back.</h1>
+    <p class="muted">Sign in to manage the VTuber Outfit Archive.</p>
 
-<section id="dashboard">
- <div class="topline">
-  <div>
-   <div class="eyebrow">Administration</div>
-   <h1>Dashboard</h1>
-   <p class="muted">Welcome to your archive management portal.</p>
-  </div>
-  <button class="logout" id="logout-button">Log out ↗</button>
- </div>
+    <form id="login-form">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username" required>
 
- <div class="panel">
-  <div class="eyebrow">Your account</div>
-  <p id="admin-email"></p>
-  <p class="muted">Administrator access verified.</p>
- </div>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
 
- <h2>Archive overview</h2>
- <div class="stats">
-  <div class="stat"><strong id="count-vtubers">—</strong><span>VTubers</span></div>
-  <div class="stat"><strong id="count-outfits">—</strong><span>Official outfits</span></div>
-  <div class="stat"><strong id="count-agencies">—</strong><span>Agencies</span></div>
- </div>
+      <div class="actions">
+        <button class="btn" id="login-button" type="submit">Log in</button>
+      </div>
+    </form>
+    <div id="login-message" class="message" role="status"></div>
+  </section>
 
- <h2>Archive management</h2>
- <div class="modules">
-  <div class="module">
-   <h3>VTuber Directory</h3>
-   <p>Manage identities and profile information.</p>
-   <span class="muted">Coming in a later step</span>
-  </div>
-  <div class="module">
-   <h3>Outfit Archive</h3>
-   <p>Manage official designs and outfit records.</p>
-   <span class="muted">Coming in a later step</span>
-  </div>
-  <div class="module">
-   <h3>Agencies & Groups</h3>
-   <p>Manage organizations and VTuber groups.</p>
-   <button class="btn" id="open-agencies">Manage agencies →</button>
-  </div>
-  <div class="module">
-   <h3>Sources & Verification</h3>
-   <p>Manage references and source documentation.</p>
-   <span class="muted">Coming in a later step</span>
-  </div>
- </div>
-
- <section id="agency-section" class="section">
-  <div class="section-head">
-   <div>
-    <div class="eyebrow">Database management</div>
-    <h2>Agencies</h2>
-    <p class="muted">Add and maintain agency records.</p>
-   </div>
-   <button class="btn secondary" id="back-dashboard">← Dashboard</button>
-  </div>
-
-  <div class="panel" style="margin-top:20px">
-   <h3 id="agency-form-title">Add an agency</h3>
-   <form id="agency-form">
-    <input type="hidden" id="agency-id">
-    <div class="form-grid">
-     <div>
-      <label for="agency-code">Agency code</label>
-      <input id="agency-code" placeholder="e.g. AG000001">
-     </div>
-     <div>
-      <label for="agency-name">Agency name *</label>
-      <input id="agency-name" required placeholder="Agency name">
-     </div>
-     <div>
-      <label for="agency-country">Country</label>
-      <input id="agency-country" placeholder="e.g. Japan">
-     </div>
-     <div>
-      <label for="agency-status">Status</label>
-      <input id="agency-status" placeholder="e.g. Active">
-     </div>
+  <!-- ADMIN APP -->
+  <section id="admin-screen" class="hidden">
+    <div class="panel">
+      <div class="muted">ADMINISTRATION</div>
+      <h1>Dashboard</h1>
+      <p class="muted">Manage the records in your archive.</p>
+      <button class="btn secondary" id="logout-button" type="button">Log out</button>
     </div>
-    <label for="agency-website">Official website URL</label>
-    <input id="agency-website" type="url" placeholder="https://">
-    <label for="agency-description">Description</label>
-    <textarea id="agency-description" placeholder="Brief description of the agency"></textarea>
-    <div class="form-actions">
-     <button class="btn" id="save-agency" type="submit">Save agency</button>
-     <button class="btn secondary" id="cancel-edit" type="button">Cancel</button>
+
+    <div class="stats">
+      <div class="stat"><strong id="stat-agencies">—</strong><span>Agencies</span></div>
+      <div class="stat"><strong id="stat-vtubers">—</strong><span>VTubers</span></div>
+      <div class="stat"><strong id="stat-outfits">—</strong><span>Outfits</span></div>
     </div>
-   </form>
-   <div id="agency-message" class="message"></div>
-  </div>
 
-  <div class="section">
-   <div class="section-head">
-    <h2>Registered agencies</h2>
-    <button class="small-btn" id="refresh-agencies">Refresh list ↻</button>
-   </div>
-   <div id="agency-list" class="agency-list">
-    <div class="empty">Loading agencies...</div>
-   </div>
-  </div>
- </section>
+    <div class="nav">
+      <button class="btn secondary active" data-section="overview" type="button">Overview</button>
+      <button class="btn secondary" data-section="agencies" type="button">Agencies</button>
+    </div>
 
- <p id="dashboard-message" class="muted"></p>
-</section>
+    <div id="app-message" class="message" role="status"></div>
 
+    <!-- OVERVIEW -->
+    <section id="section-overview" class="section active">
+      <div class="panel">
+        <h2>Welcome to your archive.</h2>
+        <p class="muted">Your administrator dashboard is connected. Start by adding the agencies you have researched and verified.</p>
+      </div>
+    </section>
+
+    <!-- AGENCIES -->
+    <section id="section-agencies" class="section">
+      <div class="panel">
+        <h2 id="agency-form-title">Add an agency</h2>
+        <p class="muted">Create or update an agency record.</p>
+
+        <form id="agency-form">
+          <input id="agency-id" type="hidden">
+
+          <div class="form-grid">
+            <div>
+              <label for="agency-code">Agency code</label>
+              <input id="agency-code" placeholder="e.g. AG000001">
+            </div>
+
+            <div>
+              <label for="agency-name">Agency name *</label>
+              <input id="agency-name" required placeholder="Agency name">
+            </div>
+
+            <div>
+              <label for="agency-country">Country</label>
+              <input id="agency-country" placeholder="e.g. Japan">
+            </div>
+
+            <div>
+              <label for="agency-status">Status</label>
+              <input id="agency-status" placeholder="e.g. Active">
+            </div>
+
+            <div class="full">
+              <label for="agency-website">Official website</label>
+              <input id="agency-website" type="url" placeholder="https://example.com">
+            </div>
+
+            <div class="full">
+              <label for="agency-description">Description</label>
+              <textarea id="agency-description" placeholder="Brief description and relevant details"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="save-agency-button" type="submit">Save agency</button>
+            <button class="btn secondary hidden" id="cancel-edit-button" type="button">Cancel edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Agency directory</h2>
+        <p class="muted">Agencies currently registered in your database.</p>
+        <div class="actions">
+          <button class="btn secondary" id="refresh-agencies" type="button">Refresh list</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th><th>Name</th><th>Country</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="agency-table-body">
+              <tr><td colspan="5" class="muted">Loading agencies...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </section>
 </main>
 
-<footer>
- <div class="wrap">VTuber Outfit Archive · Private administration portal</div>
-</footer>
-
 <script>
-// Keep your existing Supabase project credentials here.
+/* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://lqedmnoluisjioracruh.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_UTls4ynut-nuuWcQRrIIIA_vnNcbfK-";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_PUBLISHABLE_KEY
-);
+const loginScreen = document.getElementById("login-screen");
+const adminScreen = document.getElementById("admin-screen");
 
-const loginSection = document.getElementById("login");
-const dashboard = document.getElementById("dashboard");
-const loginMessage = document.getElementById("login-message");
-const agencySection = document.getElementById("agency-section");
-const agencyList = document.getElementById("agency-list");
-const agencyMessage = document.getElementById("agency-message");
+let db = null;
+let currentUser = null;
 
-function showMessage(element, message) {
- element.textContent = message;
- element.style.display = "block";
+function showMessage(elementId, message, type = "") {
+  const element = document.getElementById(elementId);
+  element.textContent = message;
+  element.className = "message show " + type;
 }
 
-function clearMessage(element) {
- element.textContent = "";
- element.style.display = "none";
+function clearMessage(elementId) {
+  const element = document.getElementById(elementId);
+  element.textContent = "";
+  element.className = "message";
 }
 
-function safe(value) {
- return String(value ?? "").replace(/[&<>"']/g, char => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[char]));
+function showLogin() {
+  loginScreen.classList.remove("hidden");
+  adminScreen.classList.add("hidden");
 }
 
+function showAdmin() {
+  loginScreen.classList.add("hidden");
+  adminScreen.classList.remove("hidden");
+}
+
+function friendlyError(error) {
+  return error?.message || "An unexpected error occurred.";
+}
+
+/* VERIFY ADMINISTRATOR */
 async function verifyAdministrator(user) {
- const {data,error} = await db.from("admin_users")
-  .select("user_id")
-  .eq("user_id",user.id)
-  .maybeSingle();
+  const { data, error } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
- if(error) throw error;
- if(!data) {
-  await db.auth.signOut();
-  throw new Error("This account is not authorized to access the archive.");
- }
- return true;
+  if (error) throw error;
+  if (!data) throw new Error("This account is not registered as an archive administrator.");
+
+  return true;
 }
 
-async function showDashboard(user) {
- loginSection.style.display = "none";
- dashboard.style.display = "block";
- document.getElementById("admin-email").textContent = user.email || "";
- agencySection.style.display = "none";
- await loadStatistics();
-}
+/* LOGIN */
+document.getElementById("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearMessage("login-message");
 
-async function loadStatistics() {
- const tables = [
-  ["vtubers","count-vtubers"],
-  ["outfits","count-outfits"],
-  ["agencies","count-agencies"]
- ];
- const message = document.getElementById("dashboard-message");
- message.textContent = "Loading archive statistics...";
- let failed = false;
+  const button = document.getElementById("login-button");
+  button.disabled = true;
+  button.textContent = "Signing in...";
 
- for(const [table,elementId] of tables) {
-  const {count,error} = await db.from(table)
-   .select("*",{count:"exact",head:true});
-  if(error) {
-   document.getElementById(elementId).textContent = "—";
-   failed = true;
-  } else {
-   document.getElementById(elementId).textContent = count ?? 0;
+  try {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+
+    await verifyAdministrator(data.user);
+
+    currentUser = data.user;
+    showAdmin();
+    await loadStatistics();
+    await loadAgencies();
+
+  } catch (error) {
+    await db.auth.signOut();
+    showMessage("login-message", friendlyError(error), "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Log in";
   }
- }
- message.textContent = failed
-  ? "Some statistics could not be loaded. Check your database permissions."
-  : "Your archive statistics are up to date.";
-}
+});
 
-function openAgencies() {
- agencySection.style.display = "block";
- loadAgencies();
- agencySection.scrollIntoView({behavior:"smooth"});
-}
+/* LOGOUT */
+document.getElementById("logout-button").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    showMessage("app-message", friendlyError(error), "error");
+    return;
+  }
 
-function backToDashboard() {
- agencySection.style.display = "none";
- window.scrollTo({top:0,behavior:"smooth"});
-}
+  currentUser = null;
+  showLogin();
+});
 
-function resetAgencyForm() {
- document.getElementById("agency-form").reset();
- document.getElementById("agency-id").value = "";
- document.getElementById("agency-form-title").textContent = "Add an agency";
- document.getElementById("save-agency").textContent = "Save agency";
- clearMessage(agencyMessage);
-}
+/* NAVIGATION */
+document.querySelectorAll("[data-section]").forEach(button => {
+  button.addEventListener("click", async () => {
+    document.querySelectorAll("[data-section]").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
 
-async function loadAgencies() {
- agencyList.innerHTML = '<div class="empty">Loading agencies...</div>';
+    document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
+    document.getElementById("section-" + button.dataset.section).classList.add("active");
 
- const {data,error} = await db.from("agencies")
-  .select("id,agency_code,name,country,website_url,status,description,created_at")
-  .order("name",{ascending:true});
+    clearMessage("app-message");
 
- if(error) {
-  agencyList.innerHTML = '<div class="empty">Could not load agencies.</div>';
-  showMessage(agencyMessage,error.message);
-  return;
- }
-
- if(!data || data.length === 0) {
-  agencyList.innerHTML = '<div class="empty">No agencies have been added yet. Use the form above to create your first agency.</div>';
-  return;
- }
-
- agencyList.innerHTML = data.map(agency => `
-  <article class="agency-item">
-   <div>
-    <h3>${safe(agency.name)}</h3>
-    <div class="agency-details">
-     ${agency.agency_code ? safe(agency.agency_code) + " · " : ""}
-     ${safe(agency.country || "Country not specified")}
-     ${agency.status ? " · " + safe(agency.status) : ""}
-    </div>
-    ${agency.website_url ? `<div class="agency-details"><a href="${safe(agency.website_url)}" target="_blank" rel="noopener noreferrer">Official website ↗</a></div>` : ""}
-    ${agency.description ? `<p class="agency-details">${safe(agency.description)}</p>` : ""}
-   </div>
-   <div class="agency-actions">
-    <button class="small-btn" data-edit="${safe(agency.id)}">Edit</button>
-    <button class="small-btn" data-delete="${safe(agency.id)}">Delete</button>
-   </div>
-  </article>
- `).join("");
-
- agencyList.querySelectorAll("[data-edit]").forEach(button => {
-  button.addEventListener("click",() => {
-   const agency = data.find(item => item.id === button.dataset.edit);
-   if(agency) editAgency(agency);
+    if (button.dataset.section === "agencies") {
+      await loadAgencies();
+    }
   });
- });
+});
 
- agencyList.querySelectorAll("[data-delete]").forEach(button => {
-  button.addEventListener("click",() => deleteAgency(button.dataset.delete));
- });
+/* STATISTICS */
+async function loadStatistics() {
+  const tables = [
+    ["agencies", "stat-agencies"],
+    ["vtubers", "stat-vtubers"],
+    ["outfits", "stat-outfits"]
+  ];
 
- await loadStatistics();
+  for (const [table, elementId] of tables) {
+    const { count, error } = await db
+      .from(table)
+      .select("*", { count: "exact", head: true });
+
+    if (error) {
+      document.getElementById(elementId).textContent = "!";
+      console.error("Statistics error:", table, error);
+    } else {
+      document.getElementById(elementId).textContent = count ?? 0;
+    }
+  }
 }
 
-function editAgency(agency) {
- document.getElementById("agency-id").value = agency.id;
- document.getElementById("agency-code").value = agency.agency_code || "";
- document.getElementById("agency-name").value = agency.name || "";
- document.getElementById("agency-country").value = agency.country || "";
- document.getElementById("agency-status").value = agency.status || "";
- document.getElementById("agency-website").value = agency.website_url || "";
- document.getElementById("agency-description").value = agency.description || "";
- document.getElementById("agency-form-title").textContent = "Edit agency";
- document.getElementById("save-agency").textContent = "Update agency";
- clearMessage(agencyMessage);
- document.getElementById("agency-form").scrollIntoView({behavior:"smooth"});
-}
+/* LOAD AGENCIES */
+async function loadAgencies() {
+  const body = document.getElementById("agency-table-body");
+  body.innerHTML = '<tr><td colspan="5">Loading agencies...</td></tr>';
 
-document.getElementById("agency-form").addEventListener("submit",async event => {
- event.preventDefault();
- const button = document.getElementById("save-agency");
- button.disabled = true;
- clearMessage(agencyMessage);
+  const { data, error } = await db
+    .from("agencies")
+    .select("id, agency_code, name, country, website_url, status, description, created_at")
+    .order("name", { ascending: true });
 
- const id = document.getElementById("agency-id").value;
- const record = {
-  agency_code:document.getElementById("agency-code").value.trim() || null,
-  name:document.getElementById("agency-name").value.trim(),
-  country:document.getElementById("agency-country").value.trim() || null,
-  status:document.getElementById("agency-status").value.trim() || null,
-  website_url:document.getElementById("agency-website").value.trim() || null,
-  description:document.getElementById("agency-description").value.trim() || null
- };
-
- try {
-  if(id) {
-   const {error} = await db.from("agencies").update(record).eq("id",id);
-   if(error) throw error;
-   showMessage(agencyMessage,"Agency updated successfully.");
-  } else {
-   const {error} = await db.from("agencies").insert(record);
-   if(error) throw error;
-   showMessage(agencyMessage,"Agency added successfully.");
+  if (error) {
+    body.innerHTML = '<tr><td colspan="5">Could not load agencies.</td></tr>';
+    showMessage("app-message", friendlyError(error), "error");
+    return;
   }
 
-  resetAgencyForm();
-  await loadAgencies();
- } catch(error) {
-  showMessage(agencyMessage,error.message || "Unable to save agency.");
- } finally {
-  button.disabled = false;
- }
+  if (!data || data.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="muted">No agencies have been added yet.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = data.map(agency => `
+    <tr>
+      <td>${escapeHTML(agency.agency_code || "—")}</td>
+      <td>${escapeHTML(agency.name || "—")}</td>
+      <td>${escapeHTML(agency.country || "—")}</td>
+      <td>${escapeHTML(agency.status || "—")}</td>
+      <td>
+        <div class="actions">
+          <button class="btn secondary small" type="button"
+            data-edit-agency="${escapeHTML(agency.id)}">Edit</button>
+          <button class="btn danger small" type="button"
+            data-delete-agency="${escapeHTML(agency.id)}">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+
+  body.querySelectorAll("[data-edit-agency]").forEach(button => {
+    button.addEventListener("click", () => {
+      const agency = data.find(item => String(item.id) === button.dataset.editAgency);
+      if (agency) editAgency(agency);
+    });
+  });
+
+  body.querySelectorAll("[data-delete-agency]").forEach(button => {
+    button.addEventListener("click", async () => {
+      await deleteAgency(button.dataset.deleteAgency);
+    });
+  });
+}
+
+/* ESCAPE DATABASE TEXT BEFORE DISPLAYING IT */
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+/* RESET AGENCY FORM */
+function resetAgencyForm() {
+  document.getElementById("agency-form").reset();
+  document.getElementById("agency-id").value = "";
+  document.getElementById("agency-form-title").textContent = "Add an agency";
+  document.getElementById("save-agency-button").textContent = "Save agency";
+  document.getElementById("cancel-edit-button").classList.add("hidden");
+}
+
+/* EDIT AGENCY */
+function editAgency(agency) {
+  document.getElementById("agency-id").value = agency.id;
+  document.getElementById("agency-code").value = agency.agency_code || "";
+  document.getElementById("agency-name").value = agency.name || "";
+  document.getElementById("agency-country").value = agency.country || "";
+  document.getElementById("agency-status").value = agency.status || "";
+  document.getElementById("agency-website").value = agency.website_url || "";
+  document.getElementById("agency-description").value = agency.description || "";
+
+  document.getElementById("agency-form-title").textContent = "Edit agency";
+  document.getElementById("save-agency-button").textContent = "Update agency";
+  document.getElementById("cancel-edit-button").classList.remove("hidden");
+
+  document.getElementById("agency-form-title").scrollIntoView({ behavior: "smooth" });
+}
+
+/* SAVE AGENCY */
+document.getElementById("agency-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("app-message");
+
+  const id = document.getElementById("agency-id").value;
+  const website = document.getElementById("agency-website").value.trim();
+
+  if (website && !/^https?:\/\//i.test(website)) {
+    showMessage("app-message", "Website must begin with http:// or https://.", "error");
+    return;
+  }
+
+  const record = {
+    agency_code: document.getElementById("agency-code").value.trim() || null,
+    name: document.getElementById("agency-name").value.trim(),
+    country: document.getElementById("agency-country").value.trim() || null,
+    status: document.getElementById("agency-status").value.trim() || null,
+    website_url: website || null,
+    description: document.getElementById("agency-description").value.trim() || null
+  };
+
+  const button = document.getElementById("save-agency-button");
+  button.disabled = true;
+
+  try {
+    let result;
+
+    if (id) {
+      result = await db.from("agencies").update(record).eq("id", id);
+    } else {
+      result = await db.from("agencies").insert(record);
+    }
+
+    if (result.error) throw result.error;
+
+    resetAgencyForm();
+    showMessage("app-message", id ? "Agency updated successfully." : "Agency added successfully.", "success");
+    await loadAgencies();
+    await loadStatistics();
+
+  } catch (error) {
+    showMessage("app-message", friendlyError(error), "error");
+  } finally {
+    button.disabled = false;
+  }
 });
 
+/* CANCEL EDIT */
+document.getElementById("cancel-edit-button").addEventListener("click", resetAgencyForm);
+
+/* DELETE AGENCY */
 async function deleteAgency(id) {
- const confirmed = confirm("Are you sure you want to delete this agency? This cannot be undone.");
- if(!confirmed) return;
+  const confirmed = confirm("Are you sure you want to delete this agency? This action cannot be undone.");
+  if (!confirmed) return;
 
- clearMessage(agencyMessage);
- const {error} = await db.from("agencies").delete().eq("id",id);
+  clearMessage("app-message");
 
- if(error) {
-  showMessage(agencyMessage,"Unable to delete agency: " + error.message);
-  return;
- }
+  const { error } = await db.from("agencies").delete().eq("id", id);
 
- showMessage(agencyMessage,"Agency deleted.");
- resetAgencyForm();
- await loadAgencies();
+  if (error) {
+    showMessage("app-message", friendlyError(error), "error");
+    return;
+  }
+
+  showMessage("app-message", "Agency deleted successfully.", "success");
+  await loadAgencies();
+  await loadStatistics();
 }
 
-document.getElementById("login-form").addEventListener("submit",async event => {
- event.preventDefault();
- const button = document.getElementById("login-button");
- button.disabled = true;
- button.textContent = "Signing in...";
- clearMessage(loginMessage);
+/* REFRESH AGENCIES */
+document.getElementById("refresh-agencies").addEventListener("click", loadAgencies);
 
- try {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const {data,error} = await db.auth.signInWithPassword({email,password});
-  if(error) throw error;
-  await verifyAdministrator(data.user);
-  await showDashboard(data.user);
- } catch(error) {
-  showMessage(loginMessage,error.message || "Unable to sign in.");
- } finally {
-  button.disabled = false;
-  button.textContent = "Sign in";
- }
-});
-
-document.getElementById("logout-button").addEventListener("click",async() => {
- await db.auth.signOut();
- dashboard.style.display = "none";
- loginSection.style.display = "block";
- document.getElementById("password").value = "";
- agencySection.style.display = "none";
- clearMessage(loginMessage);
-});
-
-document.getElementById("open-agencies").addEventListener("click",openAgencies);
-document.getElementById("back-dashboard").addEventListener("click",backToDashboard);
-document.getElementById("cancel-edit").addEventListener("click",resetAgencyForm);
-document.getElementById("refresh-agencies").addEventListener("click",loadAgencies);
-
+/* RESTORE EXISTING SESSION */
 async function restoreSession() {
- const {data,error} = await db.auth.getSession();
- if(error || !data.session) return;
+  const { data, error } = await db.auth.getSession();
 
- try {
-  await verifyAdministrator(data.session.user);
-  await showDashboard(data.session.user);
- } catch(error) {
-  showMessage(loginMessage,error.message);
- }
+  if (error || !data.session) {
+    showLogin();
+    return;
+  }
+
+  try {
+    await verifyAdministrator(data.session.user);
+    currentUser = data.session.user;
+    showAdmin();
+    await loadStatistics();
+    await loadAgencies();
+  } catch (error) {
+    await db.auth.signOut();
+    showLogin();
+    showMessage("login-message", friendlyError(error), "error");
+  }
 }
 
-restoreSession();
+/* START APPLICATION */
+async function startApp() {
+  if (!window.supabase) {
+    showMessage("login-message", "The Supabase library did not load. Check your internet connection or browser extensions.", "error");
+    return;
+  }
+
+  if (
+    SUPABASE_PUBLISHABLE_KEY === "sb_publishable_UTls4ynut-nuuWcQRrIIIA_vnNcbfK-" ||
+    !SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")
+  ) {
+    showMessage("login-message", "Please insert your Supabase publishable key in the configuration section of this file.", "error");
+    return;
+  }
+
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  await restoreSession();
+}
+
+startApp();
 </script>
 </body>
 </html>
