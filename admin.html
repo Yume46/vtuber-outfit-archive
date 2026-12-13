@@ -789,11 +789,12 @@ document.getElementById("vtuber-form").addEventListener("submit", async event =>
   try {
     let result;
 
-    if (id) {
-      result = await db.from("vtubers").update(record).eq("id", id);
-    } else {
-      result = await db.from("vtubers").insert(record);
-    }
+if (id) {
+  result = await db.from("vtubers").update(record).eq("id", id);
+} else {
+  record.vtuber_code = "VT-" + crypto.randomUUID();
+  result = await db.from("vtubers").insert(record);
+}
 
     if (result.error) throw result.error;
 
