@@ -142,6 +142,7 @@ td .actions { margin:0 }
   <button class="btn secondary active" data-section="overview" type="button">Overview</button>
   <button class="btn secondary" data-section="agencies" type="button">Agencies</button>
   <button class="btn secondary" data-section="vtubers" type="button">VTubers</button>
+  <button class="btn secondary" data-section="outfits" type="button">Outfits</button>
 </div>
 
     <div id="app-message" class="message" role="status"></div>
@@ -335,6 +336,82 @@ td .actions { margin:0 }
           </table>
         </div>
       </div>
+    </section>
+
+    <!-- OUTFITS -->
+    <section id="section-outfits" class="section">
+
+      <div class="panel">
+        <h2>Add an Outfit</h2>
+        <p class="muted">Create or update an official VTuber outfit record.</p>
+
+        <form id="outfit-form">
+          <input id="outfit-id" type="hidden">
+
+          <label for="outfit-vtuber">VTuber *</label>
+          <select id="outfit-vtuber" required>
+            <option value="">Select a VTuber</option>
+          </select>
+
+          <label for="outfit-code">Outfit Code</label>
+          <input id="outfit-code" placeholder="e.g. OUTFIT000001">
+
+          <label for="outfit-name">Outfit Name *</label>
+          <input id="outfit-name" required placeholder="e.g. Default Outfit">
+
+          <label for="outfit-category">Category</label>
+          <input id="outfit-category" placeholder="e.g. Default, Casual, Anniversary">
+
+          <label for="outfit-release-date">Release Date</label>
+          <input id="outfit-release-date" type="date">
+
+          <label for="outfit-verification">Verification Status</label>
+          <select id="outfit-verification">
+            <option value="unverified">Unverified</option>
+            <option value="verified">Verified</option>
+            <option value="needs_review">Needs Review</option>
+          </select>
+
+          <label for="outfit-description">Description</label>
+          <textarea id="outfit-description" placeholder="Documented outfit details"></textarea>
+
+          <div class="actions">
+            <button class="btn" id="save-outfit-button" type="submit">Save Outfit</button>
+            <button class="btn secondary hidden" id="cancel-outfit-edit" type="button">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Outfit Directory</h2>
+        <p class="muted">Browse and manage official outfits.</p>
+
+        <label for="outfit-search">Search Outfits</label>
+        <input id="outfit-search" type="search" placeholder="Search by outfit name or VTuber">
+
+        <div class="actions">
+          <button class="btn secondary" id="refresh-outfits" type="button">Refresh list</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>VTuber</th>
+                <th>Outfit</th>
+                <th>Category</th>
+                <th>Verification</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="outfit-table-body">
+              <tr><td colspan="6" class="muted">Loading outfits...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </section>
 
   </section>
