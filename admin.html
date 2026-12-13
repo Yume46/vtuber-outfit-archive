@@ -767,21 +767,23 @@ document.getElementById("vtuber-form").addEventListener("submit", async event =>
     return;
   }
 
-  const record = {
-   vtuber_code: document.getElementById("vtuber-code").value.trim() || ("VT-" + crypto.randomUUID()),
-    name: document.getElementById("vtuber-name").value.trim(),
-    slug: document.getElementById("vtuber-slug").value.trim() || null,
-    alternate_names: document.getElementById("vtuber-alternate-names").value.trim() || null,
-    identity_type: document.getElementById("vtuber-identity-type").value.trim() || null,
-    gender_publicly_stated: document.getElementById("vtuber-gender").value.trim() || null,
-    country: document.getElementById("vtuber-country").value.trim() || null,
-    primary_language: document.getElementById("vtuber-language").value.trim() || null,
-    debut_date: document.getElementById("vtuber-debut").value || null,
-    current_status: document.getElementById("vtuber-status").value.trim() || null,
-    official_profile_url: profileURL || null,
-    biography: document.getElementById("vtuber-biography").value.trim() || null,
-    archive_record_status: document.getElementById("vtuber-record-status").value.trim() || null
-  };
+const record = {
+  vtuber_code: id
+    ? document.getElementById("vtuber-code").value.trim()
+    : "VT-" + crypto.randomUUID(),
+  name: document.getElementById("vtuber-name").value.trim(),
+  slug: document.getElementById("vtuber-slug").value.trim() || null,
+  alternate_names: document.getElementById("vtuber-alternate-names").value.trim() || null,
+  identity_type: document.getElementById("vtuber-identity-type").value.trim() || null,
+  gender_publicly_stated: document.getElementById("vtuber-gender").value.trim() || null,
+  country: document.getElementById("vtuber-country").value.trim() || null,
+  primary_language: document.getElementById("vtuber-language").value.trim() || null,
+  debut_date: document.getElementById("vtuber-debut").value || null,
+  current_status: document.getElementById("vtuber-status").value.trim() || null,
+  official_profile_url: profileURL || null,
+  biography: document.getElementById("vtuber-biography").value.trim() || null,
+  archive_record_status: document.getElementById("vtuber-record-status").value.trim() || null
+};
 
   const button = document.getElementById("save-vtuber-button");
   button.disabled = true;
@@ -792,7 +794,6 @@ document.getElementById("vtuber-form").addEventListener("submit", async event =>
 if (id) {
   result = await db.from("vtubers").update(record).eq("id", id);
 } else {
-  record.vtuber_code = "VT-" + crypto.randomUUID();
   result = await db.from("vtubers").insert(record);
 }
 
