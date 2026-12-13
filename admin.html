@@ -139,9 +139,10 @@ td .actions { margin:0 }
     </div>
 
     <div class="nav">
-      <button class="btn secondary active" data-section="overview" type="button">Overview</button>
-      <button class="btn secondary" data-section="agencies" type="button">Agencies</button>
-    </div>
+  <button class="btn secondary active" data-section="overview" type="button">Overview</button>
+  <button class="btn secondary" data-section="agencies" type="button">Agencies</button>
+  <button class="btn secondary" data-section="vtubers" type="button">VTubers</button>
+</div>
 
     <div id="app-message" class="message" role="status"></div>
 
@@ -221,6 +222,121 @@ td .actions { margin:0 }
         </div>
       </div>
     </section>
+    
+    <!-- VTUBERS -->
+    <section id="section-vtubers" class="section">
+
+      <div class="panel">
+        <h2 id="vtuber-form-title">Add a VTuber</h2>
+        <p class="muted">Create or update a VTuber archive record.</p>
+
+        <form id="vtuber-form">
+          <input id="vtuber-id" type="hidden">
+
+          <div class="form-grid">
+            <div>
+              <label for="vtuber-code">VTuber code</label>
+              <input id="vtuber-code" placeholder="e.g. VT000001">
+            </div>
+
+            <div>
+              <label for="vtuber-name">Name *</label>
+              <input id="vtuber-name" required placeholder="VTuber name">
+            </div>
+
+            <div>
+              <label for="vtuber-slug">Slug</label>
+              <input id="vtuber-slug" placeholder="e.g. sample-vtuber">
+            </div>
+
+            <div>
+              <label for="vtuber-identity-type">Identity type</label>
+              <input id="vtuber-identity-type" placeholder="e.g. Independent">
+            </div>
+
+            <div class="full">
+              <label for="vtuber-alternate-names">Alternate names</label>
+              <textarea id="vtuber-alternate-names" placeholder="Other names, aliases, or spellings"></textarea>
+            </div>
+
+            <div>
+              <label for="vtuber-gender">Gender (if publicly stated)</label>
+              <input id="vtuber-gender" placeholder="Only publicly documented information">
+            </div>
+
+            <div>
+              <label for="vtuber-country">Country</label>
+              <input id="vtuber-country" placeholder="Country">
+            </div>
+
+            <div>
+              <label for="vtuber-language">Primary language</label>
+              <input id="vtuber-language" placeholder="e.g. Japanese">
+            </div>
+
+            <div>
+              <label for="vtuber-debut">Debut date</label>
+              <input id="vtuber-debut" type="date">
+            </div>
+
+            <div>
+              <label for="vtuber-status">Current status</label>
+              <input id="vtuber-status" placeholder="e.g. Active, Graduated, Retired">
+            </div>
+
+            <div>
+              <label for="vtuber-record-status">Archive record status</label>
+              <input id="vtuber-record-status" placeholder="e.g. Verified, Needs review">
+            </div>
+
+            <div class="full">
+              <label for="vtuber-profile-url">Official profile URL</label>
+              <input id="vtuber-profile-url" type="url" placeholder="https://example.com">
+            </div>
+
+            <div class="full">
+              <label for="vtuber-biography">Biography</label>
+              <textarea id="vtuber-biography" placeholder="Documented information about this VTuber"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="save-vtuber-button" type="submit">Save VTuber</button>
+            <button class="btn secondary hidden" id="cancel-vtuber-edit" type="button">Cancel edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>VTuber Directory</h2>
+        <p class="muted">Search and manage VTubers registered in your archive.</p>
+
+        <label for="vtuber-search">Search VTubers</label>
+        <input id="vtuber-search" type="search" placeholder="Search by name, code, country, or status">
+
+        <div class="actions">
+          <button class="btn secondary" id="refresh-vtubers" type="button">Refresh list</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Country</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vtuber-table-body">
+              <tr><td colspan="5" class="muted">Loading VTubers...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </section>
 </main>
 
@@ -332,6 +448,10 @@ document.querySelectorAll("[data-section]").forEach(button => {
 
     if (button.dataset.section === "agencies") {
       await loadAgencies();
+    }
+
+    if (button.dataset.section === "vtubers") {
+      await loadVtubers();
     }
   });
 });
@@ -519,6 +639,208 @@ async function deleteAgency(id) {
 
 /* REFRESH AGENCIES */
 document.getElementById("refresh-agencies").addEventListener("click", loadAgencies);
+
+  
+/* VTUBER MANAGEMENT */
+
+let allVtubers = [];
+
+/* LOAD VTUBERS */
+async function loadVtubers() {
+  const body = document.getElementById("vtuber-table-body");
+  body.innerHTML = '<tr><td colspan="5">Loading VTubers...</td></tr>';
+
+  const { data, error } = await db
+    .from("vtubers")
+    .select("id, vtuber_code, name, slug, alternate_names, identity_type, gender_publicly_stated, country, primary_language, debut_date, current_status, official_profile_url, biography, archive_record_status, created_at")
+    .order("name", { ascending: true });
+
+  if (error) {
+    body.innerHTML = '<tr><td colspan="5">Could not load VTubers.</td></tr>';
+    showMessage("app-message", friendlyError(error), "error");
+    return;
+  }
+
+  allVtubers = data || [];
+  renderVtubers();
+}
+
+/* DISPLAY VTUBER DIRECTORY */
+function renderVtubers() {
+  const body = document.getElementById("vtuber-table-body");
+  const search = document.getElementById("vtuber-search").value.trim().toLowerCase();
+
+  const filtered = allVtubers.filter(vtuber => {
+    const searchable = [
+      vtuber.vtuber_code,
+      vtuber.name,
+      vtuber.country,
+      vtuber.current_status,
+      vtuber.primary_language,
+      vtuber.alternate_names
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(search);
+  });
+
+  if (filtered.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="muted">No matching VTubers found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = filtered.map(vtuber => `
+    <tr>
+      <td>${escapeHTML(vtuber.vtuber_code || "—")}</td>
+      <td>${escapeHTML(vtuber.name || "—")}</td>
+      <td>${escapeHTML(vtuber.country || "—")}</td>
+      <td>${escapeHTML(vtuber.current_status || "—")}</td>
+      <td>
+        <div class="actions">
+          <button class="btn secondary small" type="button"
+            data-edit-vtuber="${escapeHTML(vtuber.id)}">Edit</button>
+          <button class="btn danger small" type="button"
+            data-delete-vtuber="${escapeHTML(vtuber.id)}">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+
+  body.querySelectorAll("[data-edit-vtuber]").forEach(button => {
+    button.addEventListener("click", () => {
+      const vtuber = allVtubers.find(
+        item => String(item.id) === button.dataset.editVtuber
+      );
+      if (vtuber) editVtuber(vtuber);
+    });
+  });
+
+  body.querySelectorAll("[data-delete-vtuber]").forEach(button => {
+    button.addEventListener("click", async () => {
+      await deleteVtuber(button.dataset.deleteVtuber);
+    });
+  });
+}
+
+/* RESET VTUBER FORM */
+function resetVtuberForm() {
+  document.getElementById("vtuber-form").reset();
+  document.getElementById("vtuber-id").value = "";
+  document.getElementById("vtuber-form-title").textContent = "Add a VTuber";
+  document.getElementById("save-vtuber-button").textContent = "Save VTuber";
+  document.getElementById("cancel-vtuber-edit").classList.add("hidden");
+}
+
+/* EDIT VTUBER */
+function editVtuber(vtuber) {
+  document.getElementById("vtuber-id").value = vtuber.id;
+  document.getElementById("vtuber-code").value = vtuber.vtuber_code || "";
+  document.getElementById("vtuber-name").value = vtuber.name || "";
+  document.getElementById("vtuber-slug").value = vtuber.slug || "";
+  document.getElementById("vtuber-alternate-names").value = vtuber.alternate_names || "";
+  document.getElementById("vtuber-identity-type").value = vtuber.identity_type || "";
+  document.getElementById("vtuber-gender").value = vtuber.gender_publicly_stated || "";
+  document.getElementById("vtuber-country").value = vtuber.country || "";
+  document.getElementById("vtuber-language").value = vtuber.primary_language || "";
+  document.getElementById("vtuber-debut").value = vtuber.debut_date || "";
+  document.getElementById("vtuber-status").value = vtuber.current_status || "";
+  document.getElementById("vtuber-record-status").value = vtuber.archive_record_status || "";
+  document.getElementById("vtuber-profile-url").value = vtuber.official_profile_url || "";
+  document.getElementById("vtuber-biography").value = vtuber.biography || "";
+
+  document.getElementById("vtuber-form-title").textContent = "Edit VTuber";
+  document.getElementById("save-vtuber-button").textContent = "Update VTuber";
+  document.getElementById("cancel-vtuber-edit").classList.remove("hidden");
+
+  document.getElementById("vtuber-form-title").scrollIntoView({ behavior: "smooth" });
+}
+
+/* SAVE VTUBER */
+document.getElementById("vtuber-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("app-message");
+
+  const id = document.getElementById("vtuber-id").value;
+  const profileURL = document.getElementById("vtuber-profile-url").value.trim();
+
+  if (profileURL && !/^https?:\/\//i.test(profileURL)) {
+    showMessage("app-message", "The official profile URL must begin with http:// or https://.", "error");
+    return;
+  }
+
+  const record = {
+    vtuber_code: document.getElementById("vtuber-code").value.trim() || null,
+    name: document.getElementById("vtuber-name").value.trim(),
+    slug: document.getElementById("vtuber-slug").value.trim() || null,
+    alternate_names: document.getElementById("vtuber-alternate-names").value.trim() || null,
+    identity_type: document.getElementById("vtuber-identity-type").value.trim() || null,
+    gender_publicly_stated: document.getElementById("vtuber-gender").value.trim() || null,
+    country: document.getElementById("vtuber-country").value.trim() || null,
+    primary_language: document.getElementById("vtuber-language").value.trim() || null,
+    debut_date: document.getElementById("vtuber-debut").value || null,
+    current_status: document.getElementById("vtuber-status").value.trim() || null,
+    official_profile_url: profileURL || null,
+    biography: document.getElementById("vtuber-biography").value.trim() || null,
+    archive_record_status: document.getElementById("vtuber-record-status").value.trim() || null
+  };
+
+  const button = document.getElementById("save-vtuber-button");
+  button.disabled = true;
+
+  try {
+    let result;
+
+    if (id) {
+      result = await db.from("vtubers").update(record).eq("id", id);
+    } else {
+      result = await db.from("vtubers").insert(record);
+    }
+
+    if (result.error) throw result.error;
+
+    resetVtuberForm();
+    showMessage("app-message", id ? "VTuber updated successfully." : "VTuber added successfully.", "success");
+
+    await loadVtubers();
+    await loadStatistics();
+
+  } catch (error) {
+    showMessage("app-message", friendlyError(error), "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* CANCEL VTUBER EDIT */
+document.getElementById("cancel-vtuber-edit").addEventListener("click", resetVtuberForm);
+
+/* DELETE VTUBER */
+async function deleteVtuber(id) {
+  const confirmed = confirm(
+    "Are you sure you want to delete this VTuber record? Related records may prevent deletion."
+  );
+
+  if (!confirmed) return;
+
+  clearMessage("app-message");
+
+  const { error } = await db.from("vtubers").delete().eq("id", id);
+
+  if (error) {
+    showMessage("app-message", friendlyError(error), "error");
+    return;
+  }
+
+  showMessage("app-message", "VTuber deleted successfully.", "success");
+  await loadVtubers();
+  await loadStatistics();
+}
+
+/* SEARCH VTUBERS */
+document.getElementById("vtuber-search").addEventListener("input", renderVtubers);
+
+/* REFRESH VTUBERS */
+document.getElementById("refresh-vtubers").addEventListener("click", loadVtubers);
+
 
 /* RESTORE EXISTING SESSION */
 async function restoreSession() {
