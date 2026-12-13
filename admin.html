@@ -768,7 +768,7 @@ document.getElementById("vtuber-form").addEventListener("submit", async event =>
   }
 
   const record = {
-    vtuber_code: document.getElementById("vtuber-code").value.trim() || null,
+   vtuber_code: document.getElementById("vtuber-code").value.trim() || ("VT-" + crypto.randomUUID()),
     name: document.getElementById("vtuber-name").value.trim(),
     slug: document.getElementById("vtuber-slug").value.trim() || null,
     alternate_names: document.getElementById("vtuber-alternate-names").value.trim() || null,
