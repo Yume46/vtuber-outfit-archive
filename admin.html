@@ -414,7 +414,106 @@ td .actions { margin:0 }
       </div>
 
     </section>
+<!-- OUTFIT IMAGES -->
+<section id="section-outfit-images" class="section">
 
+  <div class="panel">
+    <h2 id="outfit-image-form-title">Add an Outfit Image</h2>
+    <p class="muted">Add external image URLs or upload image files.</p>
+
+    <form id="outfit-image-form">
+      <input id="outfit-image-id" type="hidden">
+
+      <label for="outfit-image-outfit">Outfit *</label>
+      <select id="outfit-image-outfit" required>
+        <option value="">Select an outfit</option>
+      </select>
+
+      <label>Image Source *</label>
+      <div class="form-grid">
+        <div>
+          <label for="outfit-image-url">External Image URL</label>
+          <input id="outfit-image-url" type="url"
+            placeholder="https://example.com/image.png">
+        </div>
+
+        <div>
+          <label for="outfit-image-file">Upload Image</label>
+          <input id="outfit-image-file" type="file"
+            accept="image/*">
+        </div>
+      </div>
+
+      <label for="outfit-image-type">Image Type</label>
+      <input id="outfit-image-type"
+        placeholder="e.g. Official artwork, Model showcase">
+
+      <label for="outfit-image-artist">Artist Credit</label>
+      <input id="outfit-image-artist"
+        placeholder="Artist or creator name">
+
+      <label for="outfit-image-source">Source URL</label>
+      <input id="outfit-image-source" type="url"
+        placeholder="https://official-source.com">
+
+      <label for="outfit-image-alt">Alt Text</label>
+      <textarea id="outfit-image-alt"
+        placeholder="Describe the image"></textarea>
+
+      <label for="outfit-image-order">Display Order</label>
+      <input id="outfit-image-order" type="number" min="0" value="0">
+
+      <label>
+        <input id="outfit-image-primary" type="checkbox">
+        Set as primary image
+      </label>
+
+      <div class="actions">
+        <button class="btn" id="save-outfit-image-button" type="submit">
+          Save Image
+        </button>
+        <button class="btn secondary hidden"
+          id="cancel-outfit-image-edit" type="button">
+          Cancel Edit
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Outfit Image Directory</h2>
+
+    <label for="outfit-image-search">Search Images</label>
+    <input id="outfit-image-search" type="search"
+      placeholder="Search by outfit, type, or artist">
+
+    <div class="actions">
+      <button class="btn secondary" id="refresh-outfit-images"
+        type="button">Refresh list</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Outfit</th>
+            <th>Type</th>
+            <th>Artist</th>
+            <th>Primary</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="outfit-image-table-body">
+          <tr>
+            <td colspan="6" class="muted">Loading images...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
   </section>
 </main>
 
