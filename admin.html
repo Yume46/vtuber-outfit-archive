@@ -527,12 +527,13 @@ document.querySelectorAll("[data-section]").forEach(button => {
       await loadAgencies();
     }
 
-    if (button.dataset.section === "vtubers") {
-      await loadVtubers();
-      if (button.dataset.section === "outfits") {
+if (button.dataset.section === "vtubers") {
+  await loadVtubers();
+}
+
+if (button.dataset.section === "outfits") {
   await loadOutfits();
 }
-    }
   });
 });
 
