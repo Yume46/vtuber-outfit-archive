@@ -634,6 +634,9 @@ if (button.dataset.section === "vtubers") {
 if (button.dataset.section === "outfits") {
   await loadOutfits();
 }
+    if (button.dataset.section === "outfit-images") {
+  await loadOutfitImageOutfits();
+}
   });
 });
 
@@ -1071,6 +1074,32 @@ async function loadOutfits() {
   }));
 
   renderOutfits();
+}
+  async function loadOutfitImageOutfits() {
+  const select = document.getElementById("outfit-image-outfit");
+
+  select.innerHTML = '<option value="">Select an outfit</option>';
+
+  const { data, error } = await db
+    .from("outfits")
+    .select("id, name, outfit_code")
+    .order("name");
+
+  if (error) {
+    console.error("Error loading outfits for images:", error);
+    alert("Could not load outfits: " + error.message);
+    return;
+  }
+
+  data.forEach((outfit) => {
+    const option = document.createElement("option");
+    option.value = outfit.id;
+    option.textContent = outfit.outfit_code
+      ? `${outfit.name} (${outfit.outfit_code})`
+      : outfit.name;
+
+    select.appendChild(option);
+  });
 }
 
 /* DISPLAY OUTFIT DIRECTORY */
