@@ -634,8 +634,9 @@ if (button.dataset.section === "vtubers") {
 if (button.dataset.section === "outfits") {
   await loadOutfits();
 }
-    if (button.dataset.section === "outfit-images") {
+  if (button.dataset.section === "outfit-images") {
   await loadOutfitImageOutfits();
+  await loadOutfitImages();
 }
   });
 });
@@ -1101,7 +1102,104 @@ async function loadOutfits() {
     select.appendChild(option);
   });
 }
+async function loadOutfitImages() {
+  const body = document.getElementById("outfit-image-table-body");
 
+  body.innerHTML =
+    '<tr><td colspan="6">Loading images...</td></tr>';
+
+  const { data: images, error } = await db
+    .from("outfit_images")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    body.innerHTML =
+      '<tr><td colspan="6">Could not load images.</td></tr>';
+    console.error("Error loading outfit images:", error);
+    showMessage("app-message", friendlyError(error), "error");
+    return;
+  }
+
+  const { data: outfits, error: outfitError } = await db
+    .from("outfits")
+    .select("id, name, outfit_code");
+
+  if (outfitError) {
+    console.error("Error loading outfit names:", outfitError);
+    return;
+  }
+
+  body.innerHTML = "";
+
+  if (!images || images.length === 0) {
+    body.innerHTML =
+      '<tr><td colspan="6">No outfit images found.</td></tr>';
+    return;
+  }
+
+  for (const image of images) {
+    const outfit = outfits.find(
+      item => String(item.id) === String(image.outfit_id)
+    );
+
+    let imageUrl = image.image_url;
+
+    if (image.storage_path) {
+      const { data: signedData, error: signedError } =
+        await db.storage
+          .from("outfit-images")
+          .createSignedUrl(image.storage_path, 3600);
+
+      if (!signedError) {
+        imageUrl = signedData.signedUrl;
+      }
+    }
+
+    const row = document.createElement("tr");
+
+    const previewCell = document.createElement("td");
+    if (imageUrl) {
+      const preview = document.createElement("img");
+      preview.src = imageUrl;
+      preview.alt = image.alt_text || "Outfit image";
+      preview.style.width = "70px";
+      preview.style.height = "70px";
+      preview.style.objectFit = "contain";
+      previewCell.appendChild(preview);
+    } else {
+      previewCell.textContent = "No image";
+    }
+
+    const outfitCell = document.createElement("td");
+    outfitCell.textContent = outfit
+      ? `${outfit.name}${outfit.outfit_code ? " (" + outfit.outfit_code + ")" : ""}`
+      : "Unknown outfit";
+
+    const typeCell = document.createElement("td");
+    typeCell.textContent = image.image_type || "—";
+
+    const artistCell = document.createElement("td");
+    artistCell.textContent = image.artist_credit || "—";
+
+    const primaryCell = document.createElement("td");
+    primaryCell.textContent = image.is_primary ? "Yes" : "No";
+
+    const actionsCell = document.createElement("td");
+    actionsCell.textContent = "Actions coming next";
+
+    row.append(
+      previewCell,
+      outfitCell,
+      typeCell,
+      artistCell,
+      primaryCell,
+      actionsCell
+    );
+
+    body.appendChild(row);
+  }
+}
 /* DISPLAY OUTFIT DIRECTORY */
 function renderOutfits() {
   const body = document.getElementById("outfit-table-body");
