@@ -1301,26 +1301,33 @@ if (imageId) {
     .eq("id", imageId)
     .single();
 
-  if (error) throw error;
-
-  existingImage = data;
-  oldStoragePath = data.storage_path || null;
-}
-
-let storagePath = existingImage?.storage_path || null;
-let finalImageUrl = existingImage?.image_url || null;
-
-if (imageUrl) {
-  storagePath = null;
-  finalImageUrl = imageUrl;
-}
-
-  let oldStoragePath = null;
+ let oldStoragePath = null;
 let uploadedStoragePath = null;
 let databaseSaved = false;
 
 try {
-    let existingImage = null;
+  let existingImage = null;
+
+  if (imageId) {
+    const { data, error } = await db
+      .from("outfit_images")
+      .select("storage_path, image_url")
+      .eq("id", imageId)
+      .single();
+
+    if (error) throw error;
+
+    existingImage = data;
+    oldStoragePath = data.storage_path || null;
+  }
+
+  let storagePath = existingImage?.storage_path || null;
+  let finalImageUrl = existingImage?.image_url || null;
+
+  if (imageUrl) {
+    storagePath = null;
+    finalImageUrl = imageUrl;
+  }
     if (file) {
       const fileExtension = file.name.split(".").pop();
       const uniqueName = crypto.randomUUID() + "." + fileExtension;
