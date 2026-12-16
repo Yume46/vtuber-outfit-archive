@@ -1200,6 +1200,115 @@ async function loadOutfitImages() {
     body.appendChild(row);
   }
 }
+  async function saveOutfitImage(event) {
+  event.preventDefault();
+
+  const imageId = document.getElementById("outfit-image-id").value;
+  const outfitId = document.getElementById("outfit-image-outfit").value;
+  const imageUrl = document.getElementById("outfit-image-url").value.trim();
+  const file = document.getElementById("outfit-image-file").files[0];
+
+  const imageType = document.getElementById("outfit-image-type").value.trim();
+  const artistCredit = document.getElementById("outfit-image-artist").value.trim();
+  const sourceUrl = document.getElementById("outfit-image-source").value.trim();
+  const altText = document.getElementById("outfit-image-alt").value.trim();
+  const displayOrder = Number(document.getElementById("outfit-image-order").value) || 0;
+  const isPrimary = document.getElementById("outfit-image-primary").checked;
+
+  if (!outfitId) {
+    alert("Please select an outfit.");
+    return;
+  }
+
+  if (!imageUrl && !file && !imageId) {
+    alert("Please provide an image URL or upload an image file.");
+    return;
+  }
+
+  if (imageUrl && file) {
+    alert("Please use either an image URL or a file upload, not both.");
+    return;
+  }
+
+  if (file && !file.type.startsWith("image/")) {
+    alert("Please select a valid image file.");
+    return;
+  }
+
+  const button = document.getElementById("save-outfit-image-button");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  let storagePath = null;
+  let finalImageUrl = imageUrl || null;
+
+  try {
+    if (file) {
+      const fileExtension = file.name.split(".").pop();
+      const uniqueName = crypto.randomUUID() + "." + fileExtension;
+      storagePath = `${outfitId}/${uniqueName}`;
+
+      const { error: uploadError } = await db.storage
+        .from("outfit-images")
+        .upload(storagePath, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+    }
+
+    const imageData = {
+      outfit_id: outfitId,
+      image_url: finalImageUrl,
+      storage_path: storagePath,
+      image_type: imageType || null,
+      artist_credit: artistCredit || null,
+      source_url: sourceUrl || null,
+      alt_text: altText || null,
+      display_order: displayOrder,
+      is_primary: isPrimary
+    };
+
+    if (isPrimary) {
+      const { error: primaryError } = await db
+        .from("outfit_images")
+        .update({ is_primary: false })
+        .eq("outfit_id", outfitId);
+
+      if (primaryError) throw primaryError;
+    }
+
+    let result;
+
+    if (imageId) {
+      result = await db
+        .from("outfit_images")
+        .update(imageData)
+        .eq("id", imageId);
+    } else {
+      result = await db
+        .from("outfit_images")
+        .insert([imageData]);
+    }
+
+    if (result.error) throw result.error;
+
+    showMessage("app-message", "Outfit image saved successfully!", "success");
+
+    document.getElementById("outfit-image-form").reset();
+    document.getElementById("outfit-image-id").value = "";
+
+    await loadOutfitImages();
+
+  } catch (error) {
+    console.error("Error saving outfit image:", error);
+    alert("Could not save outfit image: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Image";
+  }
+}
 /* DISPLAY OUTFIT DIRECTORY */
 function renderOutfits() {
   const body = document.getElementById("outfit-table-body");
@@ -1330,7 +1439,9 @@ document.getElementById("outfit-form").addEventListener("submit", async event =>
     button.disabled = false;
   }
 });
-
+  
+document.getElementById("outfit-image-form").addEventListener("submit", saveOutfitImage);
+  
 /* CANCEL OUTFIT EDIT */
 document.getElementById("cancel-outfit-edit")
   .addEventListener("click", resetOutfitForm);
