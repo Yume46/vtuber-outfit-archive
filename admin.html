@@ -1292,15 +1292,6 @@ document.getElementById("cancel-outfit-image-edit").addEventListener("click", ca
   button.disabled = true;
   button.textContent = "Saving...";
 
-let existingImage = null;
-
-if (imageId) {
-  const { data, error } = await db
-    .from("outfit_images")
-    .select("storage_path, image_url")
-    .eq("id", imageId)
-    .single();
-
  let oldStoragePath = null;
 let uploadedStoragePath = null;
 let databaseSaved = false;
